@@ -48,7 +48,7 @@ A longer example is in [`examples/main.c`](examples/main.c).
 Requires CMake 3.25+ and a C compiler. The presets use [Ninja](https://ninja-build.org/).
 
 ```sh
-git clone https://github.com/CodeSamuri84/csv.git
+git clone https://github.com/CodeSamuri84/csv-parser-c.git
 cd csv
 
 make test          # configure + build + run the tests (debug)
