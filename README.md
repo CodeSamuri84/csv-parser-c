@@ -1,5 +1,7 @@
 # csv
 
+[![CI](https://github.com/CodeSamuri84/csv-parser-c/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeSamuri84/csv-parser-c/actions/workflows/ci.yml)
+
 A small, dependency-free CSV reader and writer for C.
 
 - Streaming API: rows are read one at a time, so memory use depends on the size of a single row, not the whole file
