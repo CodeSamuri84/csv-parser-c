@@ -149,6 +149,7 @@ csv_writer_end_row(w);
 - **Quotes:** a field counts as quoted only if it starts with `"`. A `"` in the middle of an unquoted field is kept as-is. A quoted field that is never closed is reported as `unterminated quoted field`.
 - **Delimiter:** must not be `\0`, `"`, `\n` or `\r`.
 - **Encoding:** bytes are passed through unchanged, so UTF-8 works. A UTF-8 BOM at the start of a file is **not** removed.
+- **NUL bytes:** a NUL (`\0`) byte inside a row is an error (`embedded NUL byte`) instead of silently cutting the row. `csv_reader_next()` returns `NULL`, and the reader stops: later calls keep returning `NULL`, and `csv_reader_error()` keeps the message.
 - **Line endings on output:** the writer always ends rows with `\n`.
 - **Row size:** one whole row (including multi-line quoted fields) is held in memory while it is parsed.
 - **Thread safety:** there is no global state, so separate readers and writers can be used from separate threads. A single reader or writer must not be shared between threads without locking.
