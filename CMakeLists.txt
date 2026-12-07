@@ -11,7 +11,7 @@ option(CSV_BUILD_TESTS    "Build the tests"           ${PROJECT_IS_TOP_LEVEL})
 option(CSV_INSTALL        "Generate install rules"    ${PROJECT_IS_TOP_LEVEL})
 
 if (PROJECT_IS_TOP_LEVEL)
-    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)   # used by clangd (see .clangd)
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON) 
 endif()
 
 # ---------------------------------------------------------------- library
