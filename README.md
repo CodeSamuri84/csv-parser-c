@@ -136,6 +136,10 @@ CMakeLists.txt       build definition
 CMakePresets.json    debug / release presets
 ```
 
+## Full docs
+[English](docs/csv-parser-c.md)
+[Persion](docs/csv-parser-c.fa.md)
+
 ## License
 
 [MIT](LICENSE)
