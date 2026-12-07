@@ -49,7 +49,7 @@ Requires CMake 3.25+ and a C compiler. The presets use [Ninja](https://ninja-bui
 
 ```sh
 git clone https://github.com/CodeSamuri84/csv-parser-c.git
-cd csv
+cd csv-parser-c
 
 make test          # configure + build + run the tests (debug)
 make run           # run the example
