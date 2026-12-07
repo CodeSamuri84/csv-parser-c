@@ -121,6 +121,7 @@ Everything is declared in [`include/csv.h`](include/csv.h).
 - **Quotes:** a field is quoted only if it starts with `"`. A `"` in the middle of an unquoted field is kept as-is. A quoted field that is never closed is reported as `unterminated quoted field`.
 - **Delimiter:** must not be `\0`, `"`, `\n` or `\r`.
 - **Encoding:** bytes are passed through unchanged, so UTF-8 works. A UTF-8 BOM at the start of a file is *not* removed.
+- **NUL bytes:** a NUL (`\0`) byte inside a row is an error (`embedded NUL byte`), not silently dropped. `csv_reader_next()` returns `NULL` and the reader stops: further calls keep returning `NULL`.
 - **Line endings:** the writer always ends rows with `\n`.
 - **Row size:** one whole row (including multi-line quoted fields) is held in memory while it is parsed.
 - **Thread safety:** there is no global state, so separate readers/writers can be used from separate threads. A single reader or writer must not be shared without locking.
