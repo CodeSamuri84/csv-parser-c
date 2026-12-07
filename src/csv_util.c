@@ -107,6 +107,15 @@ int csv_read_logical_line(CsvReader *r) {
         }
         started = 1;
 
+        /* The parser works on the line as a C string, so a NUL byte would
+         * silently cut off the rest of the row. Report it instead. We stop
+         * reading (eof = 1) because the stream is now in the middle of a row. */
+        if (c == '\0') {
+            csv_set_error(r->error, CSV_ERR_LEN, "embedded NUL byte");
+            r->eof = 1;
+            return -1;
+        }
+
         /* A line ends at LF, CRLF or a lone CR, unless we are inside a quoted field. */
         if (state != CSV_ST_IN_QUOTED) {
             if (c == '\n') break;
