@@ -214,6 +214,32 @@ static void test_open_failures(void) {
     CHECK(csv_reader_error(NULL)[0] == '\0');
 }
 
+static void test_embedded_nul(void) {
+    printf("embedded NUL byte is an error, not a silently cut row\n");
+
+    /* NUL in the middle of an unquoted row; the first row is fine. */
+    write_raw("a,b\nc,d\0e,f\ng,h\n", 16);
+    CsvReader *r = csv_reader_open(TMP, ',');
+    CHECK(r != NULL);
+    const char *r1[] = {"a", "b"};
+    CHECK(expect_row(r, 2, r1));
+    CHECK(csv_reader_next(r) == NULL);
+    CHECK(strstr(csv_reader_error(r), "NUL") != NULL);
+    /* The stream is now in the middle of a row, so the reader stops and the
+     * error stays visible instead of returning a garbage row. */
+    CHECK(csv_reader_next(r) == NULL);
+    CHECK(strstr(csv_reader_error(r), "NUL") != NULL);
+    csv_reader_close(r);
+
+    /* NUL inside a quoted field. */
+    write_raw("\"a\0b\",c\n", 8);
+    r = csv_reader_open(TMP, ',');
+    CHECK(r != NULL);
+    CHECK(csv_reader_next(r) == NULL);
+    CHECK(strstr(csv_reader_error(r), "NUL") != NULL);
+    csv_reader_close(r);
+}
+
 static void test_empty_file(void) {
     printf("empty file\n");
     write_raw("", 0);
@@ -236,6 +262,7 @@ int main(void) {
     test_writer_format();
     test_open_failures();
     test_empty_file();
+    test_embedded_nul();
 
     remove(TMP);
     if (failures) {
