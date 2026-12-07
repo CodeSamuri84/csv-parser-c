@@ -138,7 +138,7 @@ CMakePresets.json    debug / release presets
 
 ## Full docs
 [English](docs/csv-parser-c.md)
-[Persion](docs/csv-parser-c.fa.md)
+[Persian](docs/csv-parser-c.fa.md)
 
 ## License
 
