@@ -3,24 +3,61 @@ name: CI
 on:
   push:
     branches: [main]
-
   pull_request:
     branches: [main]
 
 jobs:
+  # Build and test on every OS, in both Debug and Release.
   build-and-test:
-    name: Build and Test
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }} / ${{ matrix.build_type }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        build_type: [Debug, Release]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Configure CMake
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+      # --config is needed on Windows (Visual Studio is a multi-config
+      # generator); the other platforms simply ignore it.
+      - name: Build
+        run: cmake --build build --config ${{ matrix.build_type }} --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build -C ${{ matrix.build_type }} --output-on-failure
+
+  # Catch memory errors (leaks, overflows, use-after-free) and undefined
+  # behavior by running the whole test suite under ASan + UBSan.
+  sanitizers:
+    name: ASan + UBSan (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+
+    env:
+      CC: ${{ matrix.compiler }}
+      SAN_FLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_FLAGS="$SAN_FLAGS"
+          -DCMAKE_EXE_LINKER_FLAGS="$SAN_FLAGS"
 
       - name: Build
         run: cmake --build build --parallel
 
-      - name: Run Tests
+      - name: Run tests
         run: ctest --test-dir build --output-on-failure
